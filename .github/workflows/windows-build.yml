@@ -91,7 +91,7 @@ jobs:
           --self-contained false
           --no-restore
           --output ./publish/Ecosys
-          -p:PublishReadyToRun=true
+          -p:PublishReadyToRun=false
           -p:PublishSingleFile=false
           --verbosity minimal
 
