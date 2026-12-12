@@ -16,8 +16,14 @@ on:
 
 jobs:
   build-ios:
-    name: Test EcosysCore & Build Unsigned IPA
-    runs-on: macos-latest
+    name: Test EcosysCore & Build Unsigned IPA (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - macos-latest
+          - warp-macos-latest-arm64-6x
 
     steps:
       - name: Checkout repository
@@ -27,7 +33,6 @@ jobs:
         run: |
           xcodebuild -version
           swift --version
-
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -49,7 +54,6 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
-
       - name: Verify app bundle and package unsigned IPA
         run: |
           APP_PATH="$RUNNER_TEMP/Ecosys.xcarchive/Products/Applications/Ecosys.app"
@@ -59,10 +63,9 @@ jobs:
           cp -R "$APP_PATH" "$RUNNER_TEMP/ipa-build/Payload/"
           (cd "$RUNNER_TEMP/ipa-build" && zip -ry "$RUNNER_TEMP/Ecosys-iOS.ipa" Payload)
           ls -lh "$RUNNER_TEMP/Ecosys-iOS.ipa"
-
       - name: Upload Ecosys iOS IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Ecosys-iOS-IPA
+          name: Ecosys-iOS-IPA-${{ matrix.runner }}
           path: ${{ runner.temp }}/Ecosys-iOS.ipa
           if-no-files-found: error
