@@ -110,7 +110,11 @@ public enum EcosysCrypto {
         let symmetricKey = SymmetricKey(data: key)
         let box = try AES.GCM.seal(plaintext, using: symmetricKey, nonce: gcmNonce, authenticating: aad)
         // Wire contract: Base64(cipherBytes || tag16) — NEVER SealedBox.combined
-        return box.ciphertext + box.tag
+        // Fresh buffer so callers get zero-based indices (box.ciphertext is a slice)
+        var output = Data(capacity: box.ciphertext.count + box.tag.count)
+        output.append(box.ciphertext)
+        output.append(box.tag)
+        return output
     }
 
     public static func decryptAesGcm(key: Data, nonce: Data, ciphertextPlusTag: Data, aad: Data) throws -> Data {
