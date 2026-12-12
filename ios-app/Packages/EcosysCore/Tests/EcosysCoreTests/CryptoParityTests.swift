@@ -150,15 +150,15 @@ final class CryptoParityTests: XCTestCase {
         XCTAssertEqual(String(data: decrypted, encoding: .utf8), vec.plaintextUtf8)
 
         var tamperedCipher = encrypted
-        tamperedCipher[0] ^= 0xFF
+        tamperedCipher[tamperedCipher.startIndex] ^= 0xFF
         XCTAssertThrowsError(try EcosysCrypto.decryptAesGcm(key: key, nonce: nonce, ciphertextPlusTag: tamperedCipher, aad: aad))
 
         var tamperedTag = encrypted
-        tamperedTag[tamperedTag.count - 1] ^= 0x01
+        tamperedTag[tamperedTag.endIndex - 1] ^= 0x01
         XCTAssertThrowsError(try EcosysCrypto.decryptAesGcm(key: key, nonce: nonce, ciphertextPlusTag: tamperedTag, aad: aad))
 
         var tamperedAad = aad
-        tamperedAad[tamperedAad.count - 1] ^= 0x01
+        tamperedAad[tamperedAad.endIndex - 1] ^= 0x01
         XCTAssertThrowsError(try EcosysCrypto.decryptAesGcm(key: key, nonce: nonce, ciphertextPlusTag: encrypted, aad: tamperedAad))
     }
 }
